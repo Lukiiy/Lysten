@@ -47,7 +47,7 @@ public class DroppedItemRendererMixin {
     @WrapOperation(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotate(Lcom/mojang/math/Axis;F)V"))
     private void lysten$flatten(PoseStack instance, Axis axis, float angle, Operation<Void> original, @Local(argsOnly = true) ItemEntityRenderState state) {
         if (LystenClient.itemStyle.get() == LystenClient.ItemRenderStyle.FLATTEN && (((ItemEntityRenderStateAccess)state).lysten$get2D())) {
-            instance.rotate(Axis.YP, -Minecraft.getInstance().gameRenderer.mainCamera().yRot() * Mth.DEG_TO_RAD);
+            instance.rotateDegrees(Axis.YP, -Minecraft.getInstance().gameRenderer.mainCamera().yRot());
             instance.scale(1, 1, .0625f);
         } else original.call(instance, axis, angle);
     }
