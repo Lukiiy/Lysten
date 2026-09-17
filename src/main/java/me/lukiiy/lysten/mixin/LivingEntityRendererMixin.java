@@ -67,7 +67,7 @@ public abstract class LivingEntityRendererMixin<S extends LivingEntityRenderStat
         lysten$HURT.remove(state);
     }
 
-    @ModifyArgs(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"))
+    @ModifyArgs(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"))
     private void lysten$tintHurtOverlay(Args args) { // safe?
         if (!(args.get(1) instanceof LivingEntityRenderState state)) return;
 
@@ -85,16 +85,16 @@ public abstract class LivingEntityRendererMixin<S extends LivingEntityRenderStat
         return LystenClient.renderOwnNametag.get() && !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>) ? null : original;
     }
 
-    @Inject(method = "setupRotations", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V", ordinal = 1), cancellable = true, locals = LocalCapture.CAPTURE_FAILSOFT)
+    @Inject(method = "setupRotations", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotateDegrees(Lcom/mojang/math/Axis;F)V", ordinal = 1), cancellable = true, locals = LocalCapture.CAPTURE_FAILSOFT)
     private void lysten$deathRot(S state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci, float h) {
         switch (LystenClient.deathAnimStyle.get()) {
             case NONE -> {
-                poseStack.mulPose(Axis.YP.rotationDegrees(0));
+                poseStack.rotateDegrees(Axis.YP, 0);
                 ci.cancel();
             }
 
             case FALLBACK -> {
-                poseStack.mulPose(Axis.XN.rotationDegrees(h * -90));
+                poseStack.rotateDegrees(Axis.XN, h * -90);
                 ci.cancel();
             }
 
@@ -127,7 +127,7 @@ public abstract class LivingEntityRendererMixin<S extends LivingEntityRenderStat
         float pivotY = state.boundingBoxHeight * .2f;
 
         poseStack.translate(0, pivotY, 0);
-        poseStack.mulPose(Axis.XP.rotationDegrees(angle));
+        poseStack.rotateDegrees(Axis.XP, angle);
         poseStack.translate(0, -pivotY, 0);
     }
 
