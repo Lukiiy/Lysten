@@ -21,7 +21,6 @@
     "ItemHandRendererMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",
-    "NametagRendererMixin",
     "ParticleAccessor",
     "PauseMixin",
     "ScreenAccessor",
@@ -29,6 +28,7 @@
     "ScreenMixin",
     "SingleQuadParticleMixin",
     "StingLayerMixin",
+    "SubmitNodeCollectionMixin",
     "TerrainParticleMixin",
     "TutorialToastMixin"
   ],
