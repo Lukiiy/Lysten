@@ -39,6 +39,8 @@ public abstract class LevelRendererMixin {
 
     @Inject(method = "submitEntities", at = @At("TAIL"))
     private void lysten$forceLocalShadow(PoseStack poseStack, LevelRenderState levelRenderState, SubmitNodeCollector output, CallbackInfo ci) {
+        if (!LystenClient.forceLocalShadow.get()) return;
+
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
 
