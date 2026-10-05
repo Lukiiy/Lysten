@@ -4,19 +4,16 @@ import me.lukiiy.lysten.client.LystenClient;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(SubmitNodeCollection.class)
 public class SubmitNodeCollectionMixin {
-    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;<init>(FFLnet/minecraft/util/FormattedCharSequence;ZIII)V"), index = 3)
-    private static boolean lysten$toggleShadow(boolean par4) {
-        return LystenClient.nametagShadow.get();
-    }
+    @ModifyArgs(method = "nameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;<init>(FFLnet/minecraft/util/FormattedCharSequence;ZIII)V"))
+    private static void lysten$changeNametags(Args args) {
+        args.set(3, LystenClient.nametagShadow.get());
 
-    @ModifyArg(method = "nameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;<init>(FFLnet/minecraft/util/FormattedCharSequence;ZIII)V"), index = 6)
-    private static int lysten$nametagBg(int par5) {
         int bg = LystenClient.nametagBg.get();
-
-        return bg == 0 ? par5 : bg;
+        if (bg != 0) args.set(5, bg);
     }
 }
