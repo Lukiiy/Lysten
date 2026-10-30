@@ -74,7 +74,35 @@ public class Config {
         }
     }
 
-    public String getOrDefault(String key, String defaultValue) {
-        return properties.getProperty(key, defaultValue);
+    public final class Key<T> {
+        public final String key;
+        public final T defaultValue;
+        public boolean reloadable;
+
+        private Key(String key, T defaultValue) {
+            this.key = key;
+            this.defaultValue = defaultValue;
+        }
+
+        public String name() {
+            return key;
+        }
+
+        public T defaultValue() {
+            return defaultValue;
+        }
+
+        public T get() {
+            return Config.this.get(key, defaultValue);
+        }
+
+        public void set(T value) {
+            Config.this.set(key, value);
+        }
+
+        public Key<T> setReloadable() {
+            this.reloadable = true;
+            return this;
+        }
     }
 }
