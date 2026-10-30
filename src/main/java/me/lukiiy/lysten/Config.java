@@ -82,10 +82,14 @@ public class Config {
         return Enum.valueOf(theClass, toParse);
     }
 
+    public <T> Key<T> key(String name, T defaultValue) {
+        return new Key<>(name, defaultValue);
+    }
+
     public final class Key<T> {
         public final String key;
         public final T defaultValue;
-        public boolean reloadable;
+        public boolean reloadable = true;
 
         private Key(String key, T defaultValue) {
             this.key = key;
@@ -108,8 +112,8 @@ public class Config {
             Config.this.set(key, value);
         }
 
-        public Key<T> setReloadable() {
-            this.reloadable = true;
+        public Key<T> setUnreloadable() {
+            this.reloadable = false;
             return this;
         }
     }
