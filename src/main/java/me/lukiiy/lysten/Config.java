@@ -43,19 +43,35 @@ public class Config {
         return properties.getProperty(key) != null;
     }
 
-    public void set(String key, String value) {
-        properties.setProperty(key, value);
+    public <T> void set(String key, T value) {
+        if (value == null) properties.remove(key); else properties.setProperty(key, String.valueOf(value));
+
         save();
     }
 
-    public void setIfAbsent(String key, String value) {
-        if (has(key)) return;
-
-        set(key, value);
+    public <T> void setIfAbsent(String key, T defaultValue) {
+        if (!has(key)) set(key, defaultValue);
     }
 
-    public String get(String key) {
-        return properties.getProperty(key);
+    @SuppressWarnings("unchecked")
+    public <T> T get(String key, T fallback) {
+        String stored = properties.getProperty(key);
+        if (stored == null) return fallback;
+
+        try {
+            Object parsed = switch (fallback) { // neverending
+                case Integer _ -> Integer.parseInt(stored.trim());
+                case Long _ -> Long.parseLong(stored.trim());
+                case Float _ -> Float.parseFloat(stored.trim());
+                case Double _ -> Double.parseDouble(stored.trim());
+                case Boolean _ -> Boolean.parseBoolean(stored.trim());
+                default -> stored;
+            };
+
+            return (T) parsed;
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     public String getOrDefault(String key, String defaultValue) {
