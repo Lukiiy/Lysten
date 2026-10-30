@@ -65,13 +65,21 @@ public class Config {
                 case Float _ -> Float.parseFloat(stored.trim());
                 case Double _ -> Double.parseDouble(stored.trim());
                 case Boolean _ -> Boolean.parseBoolean(stored.trim());
+                case Enum<?> _ -> parseEnum(fallback, stored.trim());
                 default -> stored;
             };
 
             return (T) parsed;
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
             return fallback;
         }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private <E extends Enum<E>> E parseEnum(Object fallback, String toParse) { // TODO
+        Class<E> theClass = (Class<E>) fallback.getClass();
+
+        return Enum.valueOf(theClass, toParse);
     }
 
     public final class Key<T> {
