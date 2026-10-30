@@ -22,6 +22,9 @@ import net.minecraft.network.chat.Component;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 @Environment(EnvType.CLIENT)
 public class IngameConfScreen extends Screen {
@@ -64,6 +67,29 @@ public class IngameConfScreen extends Screen {
         ConfigKey.reloadItAll();
 
         if (before != null) minecraft.setScreenAndShow(before);
+    }
+
+    private static void filteredResponder(EditBox box, UnaryOperator<String> filtered, Consumer<String> responder) {
+        AtomicBoolean internal = new AtomicBoolean(false);
+
+        box.setResponder(text -> {
+            if (internal.get()) return;
+
+            String cleaned = filtered.apply(text);
+            if (!cleaned.equals(text)) {
+                internal.set(true);
+
+                int cursor = box.getCursorPosition();
+
+                box.setValue(cleaned);
+                box.setCursorPosition(Math.min(cursor, cleaned.length()));
+                internal.set(false);
+
+                text = cleaned;
+            }
+
+            responder.accept(text);
+        });
     }
 
     private class ConfigList extends ContainerObjectSelectionList<ConfigList.Entry> {
@@ -224,7 +250,7 @@ public class IngameConfScreen extends Screen {
 
                 EditBox box = (EditBox) widget;
 
-                LystenClient.filteredResponder(box, text -> text.replaceAll("\\d+", ""), s -> key.set(Math.clamp(s.isEmpty() ? 0 : Integer.parseInt(s), min, max)));
+                filteredResponder(box, text -> text.replaceAll("\\d+", ""), s -> key.set(Math.clamp(s.isEmpty() ? 0 : Integer.parseInt(s), min, max)));
             }
 
         }
@@ -241,7 +267,7 @@ public class IngameConfScreen extends Screen {
                 if (hex.startsWith("FF")) hex = hex.substring(2);
                 box.setValue(hex);
 
-                LystenClient.filteredResponder(box, it -> {
+                filteredResponder(box, it -> {
                     it = it.replaceAll("[^0-9A-Fa-f]", "");
 
                     return it.length() > 8 ? it.substring(0, 8) : it;
@@ -286,7 +312,7 @@ public class IngameConfScreen extends Screen {
 
                 EditBox box = (EditBox) widget;
 
-                LystenClient.filteredResponder(box, it -> {
+                filteredResponder(box, it -> {
                     it = it.replaceAll("[^\\d.]", "");
 
                     int dot = it.indexOf('.');

@@ -66,29 +66,6 @@ public class LystenClient implements ClientModInitializer {
         }
     }
 
-    public static void filteredResponder(EditBox box, UnaryOperator<String> filtered, Consumer<String> responder) {
-        AtomicBoolean internal = new AtomicBoolean(false);
-
-        box.setResponder(text -> {
-            if (internal.get()) return;
-
-            String cleaned = filtered.apply(text);
-            if (!cleaned.equals(text)) {
-                internal.set(true);
-
-                int cursor = box.getCursorPosition();
-
-                box.setValue(cleaned);
-                box.setCursorPosition(Math.min(cursor, cleaned.length()));
-                internal.set(false);
-
-                text = cleaned;
-            }
-
-            responder.accept(text);
-        });
-    }
-
     public enum ItemRenderStyle {
         VANILLA,
         FLATTEN,
