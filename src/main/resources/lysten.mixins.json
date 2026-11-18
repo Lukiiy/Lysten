@@ -23,6 +23,7 @@
     "LivingEntityRendererMixin",
     "ParticleAccessor",
     "PauseMixin",
+    "ReloadableResMixin",
     "ScreenAccessor",
     "ScreenEffectRenderMixin",
     "ScreenMixin",
