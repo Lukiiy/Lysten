@@ -7,6 +7,7 @@ import me.lukiiy.lysten.client.HurtTints;
 import me.lukiiy.lysten.client.LystenClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.GameType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -82,7 +84,7 @@ public abstract class LivingEntityRendererMixin<S extends LivingEntityRenderStat
 
     @ModifyExpressionValue(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getCameraEntity()Lnet/minecraft/world/entity/Entity;"))
     private Entity lysten$renderOwnNametag(Entity original) {
-        return LystenClient.renderOwnNametag.get() && !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>) ? null : original;
+        return LystenClient.renderOwnNametag.get() && !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>) && !(original instanceof LocalPlayer l && l.gameMode() == GameType.SPECTATOR) ? null : original;
     }
 
     @Inject(method = "setupRotations", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotateDegrees(Lcom/mojang/math/Axis;F)V", ordinal = 1), cancellable = true, locals = LocalCapture.CAPTURE_FAILSOFT)
