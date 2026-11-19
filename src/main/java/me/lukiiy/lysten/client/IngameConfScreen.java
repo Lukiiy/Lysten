@@ -176,14 +176,14 @@ public class IngameConfScreen extends Screen {
             }
         }
 
-        abstract class Entry extends ContainerObjectSelectionList.Entry<Entry> {
-            protected final ConfigKey<?> key;
+        class Entry extends ContainerObjectSelectionList.Entry<Entry> {
+            protected final Config.Key<?> key;
             protected final List<AbstractWidget> children = Lists.newArrayList();
             protected Component label;
             protected final StaticNarration labelNarration;
             protected AbstractWidget widget;
 
-            protected Entry(ConfigKey<?> key, AbstractWidget widget) {
+            protected Entry(Config.Key<?> key, AbstractWidget widget) {
                 this.key = key;
                 this.label = key == null ? null : Component.translatable("lysten.setting." + key.key);
                 this.labelNarration = label == null ? null : new StaticNarration(label);
@@ -195,7 +195,7 @@ public class IngameConfScreen extends Screen {
                 this.widget = widget;
 
                 if (widget != null) {
-                    if (key != null && key.isUnreloadable()) widget.setTooltip(Tooltip.create(Component.translatable("lysten.config.nonReloadable")));
+                    if (key != null && !key.reloadable) widget.setTooltip(Tooltip.create(Component.translatable("lysten.config.nonReloadable")));
                     if (!(widget instanceof CycleButton<?>)) widget.setMessage(label);
 
                     children.add(widget);
@@ -215,12 +215,11 @@ public class IngameConfScreen extends Screen {
             @Override
             public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
                 if (label != null) graphics.text(ConfigList.this.font, label, getContentX(), getContentY() + 6, -1);
+                if (widget == null) return;
 
-                if (widget != null) {
-                    widget.setX(getContentRight() - widget.getWidth());
-                    widget.setY(getContentY());
-                    widget.extractRenderState(graphics, mouseX, mouseY, a);
-                }
+                widget.setX(getContentRight() - widget.getWidth());
+                widget.setY(getContentY());
+                widget.extractRenderState(graphics, mouseX, mouseY, a);
             }
         }
 
