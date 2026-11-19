@@ -1,7 +1,8 @@
 package me.lukiiy.lysten.client;
 
 import com.google.common.collect.Lists;
-import me.lukiiy.lysten.ConfigKey;
+import me.lukiiy.lysten.Config;
+import me.lukiiy.lysten.Lysten;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -64,8 +65,6 @@ public class IngameConfScreen extends Screen {
 
     @Override
     public void onClose() {
-        ConfigKey.reloadItAll();
-
         if (before != null) minecraft.setScreenAndShow(before);
     }
 
@@ -154,9 +153,9 @@ public class IngameConfScreen extends Screen {
             return 310;
         }
 
-        private <T> EditBox createEditBox(ConfigKey<T> key, int width) {
+        private EditBox createEditBox(Config.Key<?> key, int width) {
             EditBox box = new EditBox(font, 0, 0, width, 20, Component.literal(key.key));
-            T value = key.get();
+            Object value = key.get();
 
             box.setMaxLength(512);
             box.setValue(value == null ? "" : value.toString());
