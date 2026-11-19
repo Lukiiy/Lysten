@@ -167,6 +167,56 @@ public class IngameConfScreen extends Screen {
             addEntry(new BooleanEntry(LystenClient.envlessSubtitles));
             addEntry(new BooleanEntry(LystenClient.renderNamesInF1));
             addEntry(new BooleanEntry(LystenClient.renderHandInF1));
+
+        private void addBoolean(Config.Key<Boolean> key) {
+            addEntry(new Entry(key, Checkbox.builder(Component.empty(), font).selected(key.get()).onValueChange((_, v) -> setValue(key, v)).build()));
+        }
+
+        private void addInt(Config.Key<Integer> key, int min, int max) {
+            EditBox box = createEditBox(key, 60);
+
+            filteredResponder(box, text -> text.replaceAll("\\D+", ""), s -> setValue(key, Math.clamp(s.isEmpty() ? 0 : Integer.parseInt(s), min, max)));
+            addEntry(new Entry(key, box));
+        }
+
+        private void addFloat(Config.Key<Float> key, float min, float max) {
+            EditBox box = createEditBox(key, 80);
+
+            filteredResponder(box, it -> {
+                it = it.replaceAll("[^\\d.]", "");
+
+                int dot = it.indexOf('.');
+
+                return dot != -1 ? it.substring(0, dot + 1) + it.substring(dot + 1).replace(".", "") : it;
+            }, it -> {
+                if (!it.isEmpty() && !it.equals(".")) setValue(key, Math.clamp(Float.parseFloat(it), min, max));
+            });
+
+            addEntry(new Entry(key, box));
+        }
+
+        private void addString(Config.Key<String> key, boolean fancy) {
+            EditBox box = createEditBox(key, 120);
+
+            box.setResponder(it -> {
+                setValue(key, it);
+
+                if (fancy) box.setTooltip(Tooltip.create(Lysten.parseText(it)));
+            });
+
+            addEntry(new Entry(key, box));
+        }
+
+        private void addColor(Config.Key<Integer> key, boolean transparency) {
+            addEntry(new ColorEntry(key, transparency));
+        }
+
+        private <T extends Enum<T>> void addEnum(Config.Key<T> key, Class<T> enumClass) {
+            T[] values = enumClass.getEnumConstants();
+            T current = Optional.ofNullable(key.get()).orElse(values[0]);
+            int width = Arrays.stream(values).mapToInt(v -> font.width(v.name())).max().orElse(0) + 10;
+
+            addEntry(new Entry(key, CycleButton.<T>builder(v -> Component.literal(v.name()), () -> current).withValues(values).displayOnlyValue().create(0, 0, width, 20, Component.empty(), (_, val) -> setValue(key, val))));
         }
 
         @Override
