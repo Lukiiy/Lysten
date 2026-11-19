@@ -4,12 +4,14 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 import java.util.Properties;
 
 public class Config {
     private final Properties properties = new Properties();
     private final File file;
     private final String modName;
+    protected boolean needsRestart;
 
     public Config(String fileName, String modName) {
         File confDir = FabricLoader.getInstance().getConfigDir().toFile();
@@ -86,6 +88,10 @@ public class Config {
         return new Key<>(name, defaultValue);
     }
 
+    public boolean needsRestart() {
+        return needsRestart;
+    }
+
     public final class Key<T> {
         public final String key;
         public final T defaultValue;
@@ -109,6 +115,8 @@ public class Config {
         }
 
         public void set(T value) {
+            if (!reloadable && !Objects.equals(get(), value)) Config.this.needsRestart = true;
+
             Config.this.set(key, value);
         }
 
