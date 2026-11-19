@@ -256,24 +256,6 @@ public class IngameConfScreen extends Screen {
             }
         }
 
-        class BooleanEntry extends Entry {
-            public BooleanEntry(ConfigKey<Boolean> key) {
-                super(key, Checkbox.builder(Component.empty(), font).selected(key.get()).onValueChange((b, v) -> key.set(v)).build());
-            }
-        }
-
-
-        class IntEntry extends Entry {
-            public IntEntry(ConfigKey<Integer> key, int min, int max) {
-                super(key, createEditBox(key, 60));
-
-                EditBox box = (EditBox) widget;
-
-                filteredResponder(box, text -> text.replaceAll("\\d+", ""), s -> key.set(Math.clamp(s.isEmpty() ? 0 : Integer.parseInt(s), min, max)));
-            }
-
-        }
-
         class ColorEntry extends Entry {
             private int current;
 
