@@ -91,6 +91,27 @@ public class IngameConfScreen extends Screen {
         });
     }
 
+    private <T> void setValue(Config.Key<T> key, T value) {
+        key.set(value);
+
+        checkUnreloadable();
+    }
+
+    private void checkUnreloadable() {
+        if (restartWarn == null) return;
+
+        boolean warn = Lysten.CONFIG.needsRestart();
+        int height = HEADER_HEIGHT + (warn ? 0 : 10);
+
+        restartWarn.visible = warn;
+
+        if (layout.getHeaderHeight() != height) {
+            layout.setHeaderHeight(height);
+
+            repositionElements();
+        }
+    }
+
     private class ConfigList extends ContainerObjectSelectionList<ConfigList.Entry> {
         public final Font font;
 
