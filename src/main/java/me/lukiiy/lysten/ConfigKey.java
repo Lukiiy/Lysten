@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
 
+@Deprecated
 public class ConfigKey<T> {
     public final String key;
     public final T defaultValue;
@@ -31,7 +32,7 @@ public class ConfigKey<T> {
     }
 
     public void load() {
-        String raw = Lysten.CONFIG.getOrDefault(key, serializer.apply(defaultValue));
+        String raw = Lysten.CONFIG.get(key, serializer.apply(defaultValue));
 
         try {
             stored = parser.apply(raw);
