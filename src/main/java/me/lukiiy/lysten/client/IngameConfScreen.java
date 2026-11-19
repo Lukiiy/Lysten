@@ -254,22 +254,32 @@ public class IngameConfScreen extends Screen {
         }
 
         class ColorEntry extends Entry {
-            public ColorEntry(ConfigKey<Integer> key) {
-                super(key, createEditBox(key, 60));
+            private int current;
 
+            public ColorEntry(Config.Key<Integer> key, boolean transparency) {
+                super(key, createEditBox(key, transparency ? 80 : 64));
+                this.current = transparency ? key.get() : ARGB.opaque(key.get());
+                int max = transparency ? 8 : 6;
                 EditBox box = (EditBox) widget;
-                String hex = Integer.toHexString(key.get()).toUpperCase();
 
-                box.setMaxLength(8);
+                box.setMaxLength(max + 1);
+                box.setValue(String.format(transparency ? "%08X" : "%06X", transparency ? current : ARGB.transparent(current)));
 
-                if (hex.startsWith("FF")) hex = hex.substring(2);
-                box.setValue(hex);
+                filteredResponder(box, filter -> {
+                    String digits = filter.replaceAll("[^0-9A-Fa-f]", "").toUpperCase();
+                    if (digits.length() > max) digits = digits.substring(0, max);
+                    return filter.startsWith("#") ? "#" + digits : digits;
+                }, s -> {
+                    String hex = s.replace("#", "").trim();
+                    if (hex.length() < 6 || (transparency && hex.length() == 7)) return;
+                    if (hex.length() == 6) hex = "FF" + hex;
 
-                filteredResponder(box, it -> {
-                    it = it.replaceAll("[^0-9A-Fa-f]", "");
+                    try {
+                        current = (int) Long.parseLong(hex, 16);
 
-                    return it.length() > 8 ? it.substring(0, 8) : it;
-                }, it -> key.set(hexToInt(it)));
+                        setValue(key, current);
+                    } catch (NumberFormatException ignored) {}
+                });
 
                 box.setTooltip(Tooltip.create(Component.translatable("lysten.config.colorbox")));
             }
@@ -278,77 +288,15 @@ public class IngameConfScreen extends Screen {
             public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
                 super.extractContent(graphics, mouseX, mouseY, hovered, a);
 
-                int color = hexToInt(((EditBox) widget).getValue());
-                if (color != 0) {
-                    int size = 10;
-                    int px = widget.getX() + widget.getWidth() - size / 2;
-                    int py = widget.getY() - size / 2;
-                    int out = 0xFF000000;
+                String val = ((EditBox) widget).getValue().replace("#", "").trim();
+                if (val.isEmpty() || ARGB.alpha(current) == 0) return;
 
-                    graphics.fill(px, py, px + size, py + size, out | color);
-                    graphics.outline(px, py, size, size, out);
-                }
-            }
+                int size = 10;
+                int px = widget.getX() + widget.getWidth() - size / 2;
+                int py = widget.getY() - size / 2;
 
-            private static int hexToInt(String hex) {
-                if (hex == null || hex.isEmpty()) return 0;
-
-                hex = hex.replace("#", "");
-                if (hex.length() == 6) hex = "FF" + hex;
-
-                try {
-                    return (int) (Long.parseLong(hex, 16) & 0xFFFFFFFFL);
-                } catch (NumberFormatException e) {
-                    return 0;
-                }
-            }
-        }
-
-        class FloatEntry extends Entry {
-            public FloatEntry(ConfigKey<Float> key, float min, float max) {
-                super(key, createEditBox(key, 80));
-
-                EditBox box = (EditBox) widget;
-
-                filteredResponder(box, it -> {
-                    it = it.replaceAll("[^\\d.]", "");
-
-                    int dot = it.indexOf('.');
-                    if (dot != -1) it = it.substring(0, dot + 1) + it.substring(dot + 1).replace(".", "");
-
-                    return it;
-                }, it -> {
-                    if (it.isEmpty() || it.equals(".")) return;
-
-                    key.set(Math.clamp(Float.parseFloat(it), min, max));
-                });
-            }
-
-        }
-
-        class StringEntry extends Entry {
-            public StringEntry(ConfigKey<String> key, Boolean fancy) {
-                super(key, createEditBox(key, 120));
-
-                EditBox box = (EditBox) widget;
-
-                box.setResponder(it -> {
-                    key.set(it);
-
-                    if (fancy) box.setTooltip(Tooltip.create(LystenClient.parseText(it)));
-                });
-            }
-        }
-
-        class EnumEntry<T extends Enum<T>> extends Entry {
-            public EnumEntry(ConfigKey<T> key, Class<T> enumClass) {
-                super(key, null);
-
-                T[] values = enumClass.getEnumConstants();
-                T current = Optional.ofNullable(key.get()).map(v -> Enum.valueOf(enumClass, v.name())).orElse(values[0]);
-                int width = Arrays.stream(values).mapToInt(v -> font.width(v.name())).max().orElse(0) + 10;
-
-                setWidget(CycleButton.<T>builder(v -> Component.literal(v.name()), () -> current).withValues(values).displayOnlyValue().create(0, 0, width, 20, Component.empty(), (btn, val) -> key.set(val)));
+                graphics.fill(px, py, px + size, py + size, current);
+                graphics.outline(px, py, size, size, ARGB.opaque(0));
             }
         }
     }
