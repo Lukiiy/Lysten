@@ -1,7 +1,7 @@
 package me.lukiiy.lysten.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ScreenEffectRenderMixin {
     @Inject(method = "submitFire", at = @At("HEAD"), cancellable = true)
     private static void lysten$cancelFireOverlay(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, CallbackInfo ci) {
-        if (!LystenClient.filteredFireLayer.get()) return;
+        if (!Lysten.filteredFireLayer.get()) return;
 
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;

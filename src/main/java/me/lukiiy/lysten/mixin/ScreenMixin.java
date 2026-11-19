@@ -1,6 +1,6 @@
 package me.lukiiy.lysten.mixin;
 
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -25,7 +25,7 @@ public abstract class ScreenMixin {
 
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
     private void lysten$renderBg(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        if (minecraft != null && ((!LystenClient.uiSeeThrough.get() && !(minecraft.gui.screen() instanceof PauseScreen)) || minecraft.level == null)) {
+        if (minecraft != null && ((!Lysten.uiSeeThrough.get() && !(minecraft.gui.screen() instanceof PauseScreen)) || minecraft.level == null)) {
             extractPanorama(graphics, a);
             ci.cancel();
         }
@@ -33,6 +33,6 @@ public abstract class ScreenMixin {
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void lysten$blurBg(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        if (minecraft != null && minecraft.gui.screen() instanceof AbstractContainerScreen<?> && LystenClient.invBlur.get()) extractBlurredBackground(graphics);
+        if (minecraft != null && minecraft.gui.screen() instanceof AbstractContainerScreen<?> && Lysten.invBlur.get()) extractBlurredBackground(graphics);
     }
 }

@@ -1,6 +1,6 @@
 package me.lukiiy.lysten.mixin;
 
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,7 +25,7 @@ import java.util.stream.IntStream;
 public abstract class GuiMixin {
     @Inject(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"), cancellable = true)
     private void lysten$arrowDisplay(GuiGraphicsExtractor graphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack itemStack, int seed, CallbackInfo ci) {
-        if (!LystenClient.arrowCount.get() || !(itemStack.getItem() instanceof BowItem) && !(itemStack.getItem() instanceof CrossbowItem) || itemStack.getCount() != 1 || itemStack.getMaxStackSize() != 1 || !(player.getInventory().getSelectedItem() == itemStack || player.getOffhandItem() == itemStack)) return;
+        if (!Lysten.arrowCount.get() || !(itemStack.getItem() instanceof BowItem) && !(itemStack.getItem() instanceof CrossbowItem) || itemStack.getCount() != 1 || itemStack.getMaxStackSize() != 1 || !(player.getInventory().getSelectedItem() == itemStack || player.getOffhandItem() == itemStack)) return;
 
         GameType gamemode = player.gameMode();
         if (gamemode == null || gamemode.isCreative() || itemStack.getEnchantments().getLevel(player.level().registryAccess().getOrThrow(Enchantments.INFINITY)) > 0) return;
@@ -45,21 +45,21 @@ public abstract class GuiMixin {
 
     @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 0), index = 0)
     private float lysten$titleScaleX(float original) {
-        return original * LystenClient.titleScale.get();
+        return original * Lysten.titleScale.get();
     }
 
     @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 0), index = 1)
     private float lysten$titleScaleY(float original) {
-        return original * LystenClient.titleScale.get();
+        return original * Lysten.titleScale.get();
     }
 
     @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 1), index = 0)
     private float lysten$subtitleScaleX(float original) {
-        return original * LystenClient.subtitleScale.get();
+        return original * Lysten.subtitleScale.get();
     }
 
     @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 1), index = 1)
     private float lysten$subtitleScaleY(float original) {
-        return original * LystenClient.subtitleScale.get();
+        return original * Lysten.subtitleScale.get();
     }
 }

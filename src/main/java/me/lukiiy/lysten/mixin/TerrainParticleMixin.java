@@ -1,6 +1,6 @@
 package me.lukiiy.lysten.mixin;
 
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.core.BlockPos;
@@ -23,7 +23,7 @@ public class TerrainParticleMixin {
 
     @Inject(method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V", at = @At("TAIL"))
     private void lysten$lessGravity(ClientLevel level, double x, double y, double z, double xa, double ya, double za, BlockState blockState, BlockPos pos, CallbackInfo ci) {
-        if (!LystenClient.lighterBlockParticles.get() || blockState.tags().filter(lysten$gravityTags::contains).findFirst().orElse(null) == null) return;
+        if (!Lysten.lighterBlockParticles.get() || blockState.tags().filter(lysten$gravityTags::contains).findFirst().orElse(null) == null) return;
 
         ((ParticleAccessor) this).setGravity(((ParticleAccessor) this).gravity() * .4f);
     }

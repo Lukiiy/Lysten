@@ -1,6 +1,6 @@
 package me.lukiiy.lysten.mixin;
 
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class SingleQuadParticleMixin {
     @Inject(method = "getFacingCameraMode", at = @At("HEAD"), cancellable = true)
     private void lysten$overrideFacingMode(CallbackInfoReturnable<SingleQuadParticle.FacingCameraMode> cir) {
-        if (LystenClient.particleRenderStyle.get() != LystenClient.ParticleRenderStyle.FACE_CAMERA) return;
+        if (Lysten.particleRenderStyle.get() != Lysten.ParticleRenderStyle.FACE_CAMERA) return;
 
         cir.setReturnValue((target, camera, partialTickTime) -> {
             ParticleAccessor particle = (ParticleAccessor) this;

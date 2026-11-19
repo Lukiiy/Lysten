@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import me.lukiiy.lysten.client.ItemEntityRenderStateAccess;
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -46,7 +46,7 @@ public class DroppedItemRendererMixin {
 
     @WrapOperation(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotate(Lcom/mojang/math/Axis;F)V"))
     private void lysten$flatten(PoseStack instance, Axis axis, float angle, Operation<Void> original, @Local(argsOnly = true) ItemEntityRenderState state) {
-        if (LystenClient.itemStyle.get() == LystenClient.ItemRenderStyle.FLATTEN && (((ItemEntityRenderStateAccess)state).lysten$get2D())) {
+        if (Lysten.itemStyle.get() == Lysten.ItemRenderStyle.FLATTEN && (((ItemEntityRenderStateAccess)state).lysten$get2D())) {
             instance.rotateDegrees(Axis.YP, -Minecraft.getInstance().gameRenderer.mainCamera().yRot());
             instance.scale(1, 1, .0625f);
         } else original.call(instance, axis, angle);
@@ -54,19 +54,19 @@ public class DroppedItemRendererMixin {
 
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V"))
     private void lysten$shadow(ItemEntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, net.minecraft.client.renderer.state.level.CameraRenderState camera, CallbackInfo ci) {
-        ((EntityRenderAccessor) this).setShadowRadius(LystenClient.itemDropShadow.get() ? lysten$shadowCache : 0);
+        ((EntityRenderAccessor) this).setShadowRadius(Lysten.itemDropShadow.get() ? lysten$shadowCache : 0);
     }
 
     @ModifyVariable(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("STORE"), name = "bob")
     private float lysten$bobHeight(float bob) {
-        return LystenClient.dropBobbing.get() ? bob : 0;
+        return Lysten.dropBobbing.get() ? bob : 0;
     }
 
     @Redirect(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotate(Lcom/mojang/math/Axis;F)V"))
     private void lysten$rotation(PoseStack instance, Axis axis, float angle) {
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
 
-        switch (LystenClient.itemStyle.get()) {
+        switch (Lysten.itemStyle.get()) {
             case BILLBOARD -> {
                 if (dispatcher.camera != null) instance.rotate(dispatcher.camera.rotation());
             }

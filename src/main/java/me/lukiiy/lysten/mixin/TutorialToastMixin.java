@@ -1,6 +1,6 @@
 package me.lukiiy.lysten.mixin;
 
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +15,7 @@ public abstract class TutorialToastMixin {
 
     @Inject(method = "update", at = @At("HEAD"), cancellable = true)
     private void listen$hide(ToastManager manager, long fullyVisibleForMs, CallbackInfo ci) {
-        if (LystenClient.tutorialToasts.get()) return;
+        if (Lysten.tutorialToasts.get()) return;
 
         ci.cancel();
         hide();

@@ -3,7 +3,7 @@ package me.lukiiy.lysten.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.lukiiy.lysten.Lysten;
 import me.lukiiy.lysten.client.IngameConfScreen;
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -34,10 +34,10 @@ public abstract class PauseMixin {
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void lysten$bg(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        if (!LystenClient.containerExtraPause.get()) return;
+        if (!Lysten.containerExtraPause.get()) return;
 
         Font font = ((Screen) (Object) this).getFont();
-        Component good = LystenClient.parseText(LystenClient.containerExtra.get());
+        Component good = Lysten.parseText(Lysten.containerExtra.get());
 
         graphics.text(font, good, graphics.guiWidth() - font.width(good) - 10, graphics.guiHeight() - font.lineHeight - 10, 0xFFFFFFFF, true);
     }

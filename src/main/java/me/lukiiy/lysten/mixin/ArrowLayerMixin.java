@@ -1,6 +1,6 @@
 package me.lukiiy.lysten.mixin;
 
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.renderer.entity.layers.ArrowLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class ArrowLayerMixin {
     @Inject(method = "numStuck", at = @At("HEAD"), cancellable = true)
     private void lysten$noStuckArrows(AvatarRenderState state, CallbackInfoReturnable<Integer> cir) {
-        if (!LystenClient.renderStuckArtifacts.get()) cir.setReturnValue(0);
+        if (!Lysten.renderStuckArtifacts.get()) cir.setReturnValue(0);
     }
 }

@@ -1,6 +1,6 @@
 package me.lukiiy.lysten.mixin;
 
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.gui.components.SubtitleOverlay;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.WeighedSoundEvents;
@@ -20,14 +20,14 @@ public class ClosedCaptionsMixin {
 
     @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"), index = 4)
     private int lysten$changeBgColor(int originalColor) {
-        int bg = LystenClient.subtitlesBgColor.get();
+        int bg = Lysten.subtitlesBgColor.get();
 
         return bg != 0 ? bg : originalColor;
     }
 
     @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"), index = 1)
     private String lysten$noArrows(String text) {
-        if (!LystenClient.subtitleArrows.get() && (text.equals(">") || text.equals("<"))) return "";
+        if (!Lysten.subtitleArrows.get() && (text.equals(">") || text.equals("<"))) return "";
 
         return text;
     }
@@ -36,7 +36,7 @@ public class ClosedCaptionsMixin {
     private void lysten$play(SoundInstance sound, WeighedSoundEvents soundEvent, float range, CallbackInfo ci) {
         String key = sound.getIdentifier().toLanguageKey().replace("minecraft.", "");
 
-        if (LystenClient.playerlessSubtitles.get() && key.startsWith("entity.player")) ci.cancel();
-        if (LystenClient.envlessSubtitles.get() && Arrays.stream(lysten$envIds).anyMatch(key::startsWith)) ci.cancel();
+        if (Lysten.playerlessSubtitles.get() && key.startsWith("entity.player")) ci.cancel();
+        if (Lysten.envlessSubtitles.get() && Arrays.stream(lysten$envIds).anyMatch(key::startsWith)) ci.cancel();
     }
 }

@@ -1,7 +1,7 @@
 package me.lukiiy.lysten.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import me.lukiiy.lysten.client.LystenClient;
+import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -27,19 +27,19 @@ public abstract class LevelRendererMixin {
 
     @ModifyArg(method = "submitHitOutline", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitShapeOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/shapes/VoxelShape;Lnet/minecraft/client/renderer/rendertype/RenderType;IFZ)V"), index = 1)
     private VoxelShape lysten$changeShape(VoxelShape shape) {
-        return LystenClient.blockOutlineFull.get() ? Shapes.block() : shape;
+        return Lysten.blockOutlineFull.get() ? Shapes.block() : shape;
     }
 
     @ModifyArg(method = "submitBlockOutline", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;submitHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/client/renderer/state/level/BlockOutlineRenderState;IFZ)V"), index = 4)
     private int lysten$changeColor(int color) {
-        int actual = LystenClient.blockOutlineColor.get();
+        int actual = Lysten.blockOutlineColor.get();
 
         return actual != 0 ? actual : color;
     }
 
     @Inject(method = "submitEntities", at = @At("TAIL"))
     private void lysten$forceLocalShadow(PoseStack poseStack, LevelRenderState levelRenderState, SubmitNodeCollector output, CallbackInfo ci) {
-        if (!LystenClient.forceLocalShadow.get()) return;
+        if (!Lysten.forceLocalShadow.get()) return;
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
