@@ -125,48 +125,49 @@ public class IngameConfScreen extends Screen {
 
         private void loadStuff() {
             addEntry(new CategoryEntry("visuals"));
-            addEntry(new BooleanEntry(LystenClient.screenBobbing));
-            addEntry(new EnumEntry<>(LystenClient.itemStyle, LystenClient.ItemRenderStyle.class));
-            addEntry(new BooleanEntry(LystenClient.dropBobbing));
-            addEntry(new BooleanEntry(LystenClient.itemDropShadow));
-            addEntry(new BooleanEntry(LystenClient.blockOutlineFull));
-            addEntry(new ColorEntry(LystenClient.blockOutlineColor));
-            addEntry(new ColorEntry(LystenClient.hitColor));
-            addEntry(new EnumEntry<>(LystenClient.deathAnimStyle, LystenClient.DeathAnimationStyle.class));
-            addEntry(new EnumEntry<>(LystenClient.particleRenderStyle, LystenClient.ParticleRenderStyle.class));
-            addEntry(new BooleanEntry(LystenClient.armorHitTint));
-            addEntry(new BooleanEntry(LystenClient.capeHitTint));
-            addEntry(new BooleanEntry(LystenClient.filteredFireLayer));
-            addEntry(new BooleanEntry(LystenClient.nametagShadow));
-            addEntry(new ColorEntry(LystenClient.nametagBg));
-            addEntry(new BooleanEntry(LystenClient.cleanerHitboxes));
-            addEntry(new BooleanEntry(LystenClient.hideCloseBobbers));
-            addEntry(new BooleanEntry(LystenClient.cleanerDebugMenu));
+            addBoolean(Lysten.screenBobbing);
+            addEnum(Lysten.itemStyle, Lysten.ItemRenderStyle.class);
+            addBoolean(Lysten.dropBobbing);
+            addBoolean(Lysten.itemDropShadow);
+            addBoolean(Lysten.blockOutlineFull);
+            addColor(Lysten.blockOutlineColor, true);
+            addColor(Lysten.hitColor, true);
+            addEnum(Lysten.deathAnimStyle, Lysten.DeathAnimationStyle.class);
+            addEnum(Lysten.particleRenderStyle, Lysten.ParticleRenderStyle.class);
+            addBoolean(Lysten.armorHitTint);
+            addBoolean(Lysten.capeHitTint);
+            addBoolean(Lysten.filteredFireLayer);
+            addBoolean(Lysten.nametagShadow);
+            addColor(Lysten.nametagBg, true);
+            addBoolean(Lysten.cleanerHitboxes);
+            addBoolean(Lysten.hideCloseBobbers);
+            addBoolean(Lysten.cleanerDebugMenu);
 
             addEntry(new CategoryEntry("misc"));
-            addEntry(new BooleanEntry(LystenClient.renderOwnNametag));
-            addEntry(new StringEntry(LystenClient.containerExtra, true));
-            addEntry(new BooleanEntry(LystenClient.containerExtraPause));
-            addEntry(new BooleanEntry(LystenClient.renderStuckArtifacts));
-            addEntry(new BooleanEntry(LystenClient.tutorialToasts));
-            addEntry(new BooleanEntry(LystenClient.arrowCount));
-            addEntry(new BooleanEntry(LystenClient.lighterBlockParticles));
-            addEntry(new BooleanEntry(LystenClient.survivalTestHurt));
-            addEntry(new BooleanEntry(LystenClient.forceOffhand));
+            addBoolean(Lysten.renderOwnNametag);
+            addString(Lysten.containerExtra, true);
+            addBoolean(Lysten.containerExtraPause);
+            addBoolean(Lysten.renderStuckArtifacts);
+            addBoolean(Lysten.tutorialToasts);
+            addBoolean(Lysten.arrowCount);
+            addBoolean(Lysten.lighterBlockParticles);
+            addBoolean(Lysten.survivalTestHurt);
+            addBoolean(Lysten.forceOffhand);
 
             addEntry(new CategoryEntry("uichanges"));
-            addEntry(new BooleanEntry(LystenClient.invBlur));
-            addEntry(new BooleanEntry(LystenClient.uiSeeThrough));
-            addEntry(new BooleanEntry(LystenClient.chatShadow));
-            addEntry(new IntEntry(LystenClient.maxChatHistory, 1, 10000));
-            addEntry(new ColorEntry(LystenClient.subtitlesBgColor));
-            addEntry(new BooleanEntry(LystenClient.subtitleArrows));
-            addEntry(new FloatEntry(LystenClient.titleScale, .1f, 4f));
-            addEntry(new FloatEntry(LystenClient.subtitleScale, .1f, 4f));
-            addEntry(new BooleanEntry(LystenClient.playerlessSubtitles));
-            addEntry(new BooleanEntry(LystenClient.envlessSubtitles));
-            addEntry(new BooleanEntry(LystenClient.renderNamesInF1));
-            addEntry(new BooleanEntry(LystenClient.renderHandInF1));
+            addBoolean(Lysten.invBlur);
+            addBoolean(Lysten.uiSeeThrough);
+            addBoolean(Lysten.chatShadow);
+            addInt(Lysten.maxChatHistory, 1, 10000);
+            addColor(Lysten.subtitlesBgColor, true);
+            addBoolean(Lysten.subtitleArrows);
+            addFloat(Lysten.titleScale, 0.1f, 4f);
+            addFloat(Lysten.subtitleScale, 0.1f, 4f);
+            addBoolean(Lysten.playerlessSubtitles);
+            addBoolean(Lysten.envlessSubtitles);
+            addBoolean(Lysten.renderNamesInF1);
+            addBoolean(Lysten.renderHandInF1);
+        }
 
         private void addBoolean(Config.Key<Boolean> key) {
             addEntry(new Entry(key, Checkbox.builder(Component.empty(), font).selected(key.get()).onValueChange((_, v) -> setValue(key, v)).build()));
