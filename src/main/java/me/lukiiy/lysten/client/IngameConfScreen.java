@@ -21,18 +21,19 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 @Environment(EnvType.CLIENT)
 public class IngameConfScreen extends Screen {
-    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 33, 33);
+    private static final int HEADER_HEIGHT = 33;
+
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, HEADER_HEIGHT, 33);
     private ConfigList list;
     private final Screen before;
+    private StringWidget restartWarn;
 
     public IngameConfScreen(Screen before) {
         super(Component.translatable("lysten.config.title"));
@@ -42,13 +43,17 @@ public class IngameConfScreen extends Screen {
 
     @Override
     protected void init() {
-        layout.addToHeader(LinearLayout.vertical().spacing(8)).addChild(new StringWidget(this.getTitle(), font), LayoutSettings::alignHorizontallyCenter);
-        list = new ConfigList();
+        LinearLayout header = LinearLayout.vertical().spacing(4);
+        header.addChild(new StringWidget(this.getTitle(), font), LayoutSettings::alignHorizontallyCenter);
 
-        layout.addToContents(list);
+        restartWarn = new StringWidget(Component.translatable("lysten.config.mustReload").withStyle(ChatFormatting.RED), font);
+        header.addChild(restartWarn, LayoutSettings::alignHorizontallyCenter);
+        layout.addToHeader(header);
+        layout.addToContents(list = new ConfigList());
         layout.addToFooter(LinearLayout.horizontal().spacing(8)).addChild(Button.builder(CommonComponents.GUI_DONE, _ -> onClose()).width(100).build());
         layout.visitWidgets(this::addRenderableWidget);
 
+        checkUnreloadable();
         repositionElements();
     }
 
