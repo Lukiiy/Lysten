@@ -13,9 +13,6 @@
   "icon": "assets/lysten/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "me.lukiiy.lysten.client.LystenClient"
-    ],
     "main": [
       "me.lukiiy.lysten.Lysten"
     ],
