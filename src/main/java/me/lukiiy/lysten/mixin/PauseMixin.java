@@ -3,7 +3,6 @@ package me.lukiiy.lysten.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.lukiiy.lysten.Lysten;
 import me.lukiiy.lysten.client.IngameConfScreen;
-import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
