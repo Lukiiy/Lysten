@@ -11,7 +11,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
-import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -28,11 +27,12 @@ import java.util.function.UnaryOperator;
 
 @Environment(EnvType.CLIENT)
 public class IngameConfScreen extends Screen {
-    private static final int HEADER_HEIGHT = 33;
+    private static final int HEADER_HEIGHT = 32;
 
-    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, HEADER_HEIGHT, 33);
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, HEADER_HEIGHT);
     private ConfigList list;
     private final Screen before;
+    private StringWidget titleWid;
     private StringWidget restartWarn;
 
     public IngameConfScreen(Screen before) {
@@ -43,23 +43,35 @@ public class IngameConfScreen extends Screen {
 
     @Override
     protected void init() {
-        LinearLayout header = LinearLayout.vertical().spacing(4);
-        header.addChild(new StringWidget(this.getTitle(), font), LayoutSettings::alignHorizontallyCenter);
+        titleWid = addRenderableWidget(new StringWidget(this.getTitle(), font));
+        restartWarn = addRenderableWidget(new StringWidget(Component.translatable("lysten.config.mustReload").withStyle(ChatFormatting.RED), font));
+        list = new ConfigList();
 
-        restartWarn = new StringWidget(Component.translatable("lysten.config.mustReload").withStyle(ChatFormatting.RED), font);
-        header.addChild(restartWarn, LayoutSettings::alignHorizontallyCenter);
-        layout.addToHeader(header);
-        layout.addToContents(list = new ConfigList());
+        layout.addToContents(list);
         layout.addToFooter(LinearLayout.horizontal().spacing(8)).addChild(Button.builder(CommonComponents.GUI_DONE, _ -> onClose()).width(100).build());
         layout.visitWidgets(this::addRenderableWidget);
-
         checkUnreloadable();
         repositionElements();
     }
 
     @Override
-    protected void repositionElements() {
+    protected void repositionElements() { // todo
         layout.arrangeElements();
+
+        boolean warn = restartWarn != null && restartWarn.visible;
+        int headerHeight = layout.getHeaderHeight();
+
+        if (titleWid != null) {
+            titleWid.setX((width - titleWid.getWidth()) / 2);
+
+            if (warn) {
+                int top = (headerHeight - titleWid.getHeight() + 3 + restartWarn.getHeight()) / 2;
+
+                titleWid.setY(top);
+                restartWarn.setX((width - restartWarn.getWidth()) / 2);
+                restartWarn.setY(top + titleWid.getHeight() + 3);
+            } else titleWid.setY((headerHeight - titleWid.getHeight()) / 2);
+        }
 
         if (list != null) list.updateSize(width, layout);
     }
@@ -107,15 +119,11 @@ public class IngameConfScreen extends Screen {
         if (restartWarn == null) return;
 
         boolean warn = Lysten.CONFIG.needsRestart();
-        int height = HEADER_HEIGHT + (warn ? 0 : 10);
+        int height = warn ? HEADER_HEIGHT + 12 : HEADER_HEIGHT;
 
         restartWarn.visible = warn;
-
-        if (layout.getHeaderHeight() != height) {
-            layout.setHeaderHeight(height);
-
-            repositionElements();
-        }
+        if (layout.getHeaderHeight() != height) layout.setHeaderHeight(height);
+        repositionElements();
     }
 
     private class ConfigList extends ContainerObjectSelectionList<ConfigList.Entry> {
