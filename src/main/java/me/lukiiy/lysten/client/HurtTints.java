@@ -34,12 +34,19 @@ public class HurtTints {
     }
 
     public static int applyOver(int base, int tint) {
+        float s = (tint == Lysten.vanillaHitColor || Lysten.hitColor.get() == 0) ? .6f : 1;
+
+        return applyOver(base, tint, s);
+    }
+
+    public static int applyOver(int base, int tint, float bold) {
         if (tint == 0) return base;
 
-        float strength = ARGB.alphaFloat(tint);
-        if (strength <= 0.0f) return base;
+        float strength = Math.clamp(ARGB.alphaFloat(tint) * bold, 0, 1);
+        if (strength <= 0) return base;
 
-        int blended = ARGB.srgbLerp(strength, base, ARGB.opaque(tint));
-        return ARGB.color(ARGB.alpha(base), ARGB.red(blended), ARGB.green(blended), ARGB.blue(blended));
+        int blend = ARGB.srgbLerp(strength, base, ARGB.opaque(tint));
+
+        return ARGB.color(ARGB.alpha(base), ARGB.red(blend), ARGB.green(blend), ARGB.blue(blend));
     }
 }
