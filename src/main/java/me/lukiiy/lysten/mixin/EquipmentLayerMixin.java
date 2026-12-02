@@ -18,10 +18,12 @@ public class EquipmentLayerMixin {
         if (!Lysten.armorHitTint.get()) return;
         if (!(args.get(1) instanceof LivingEntityRenderState state)) return;
 
-        int tint = HurtTints.get(state);
-        if (tint == 0) return;
+        int tint = HurtTints.resolveTint(state);
+        if (tint == 0 || ARGB.alpha(tint) == 0) return;
+
+        int existing = args.get(6);
 
         args.set(5, OverlayTexture.NO_OVERLAY);
-        args.set(6, ARGB.srgbLerp(ARGB.alphaFloat(tint) - .25f, args.get(6), ARGB.opaque(tint)));
+        args.set(6, HurtTints.applyOver(existing, tint));
     }
 }
