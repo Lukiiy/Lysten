@@ -164,7 +164,7 @@ public class IngameConfScreen extends Screen {
             addBoolean(Lysten.invBlur);
             addBoolean(Lysten.uiSeeThrough);
             addBoolean(Lysten.chatShadow);
-            addInt(Lysten.maxChatHistory, 1, 10000);
+            addInt(Lysten.maxChatHistory, 256, 10000);
             addColor(Lysten.subtitlesBgColor, true);
             addBoolean(Lysten.subtitleArrows);
             addFloat(Lysten.titleScale, 0.1f, 4f);
