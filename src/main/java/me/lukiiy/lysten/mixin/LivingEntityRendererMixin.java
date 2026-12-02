@@ -67,15 +67,13 @@ public abstract class LivingEntityRendererMixin<S extends LivingEntityRenderStat
 
     @ModifyArgs(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"))
     private void lysten$tintHurtOverlay(Args args) {
-        if (!(args.get(1) instanceof LivingEntityRenderState state)) return;
+        if (!(args.get(1) instanceof LivingEntityRenderState state) || !state.hasRedOverlay) return;
 
         int color = Lysten.hitColor.get();
         if (color == 0) return;
 
-        if (!state.hasRedOverlay) return;
-
         args.set(5, OverlayTexture.NO_OVERLAY);
-        args.set(6, color);
+        args.set(6, HurtTints.applyOver(args.get(6), color));
     }
 
     @ModifyExpressionValue(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getCameraEntity()Lnet/minecraft/world/entity/Entity;"))
