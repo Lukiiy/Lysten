@@ -24,14 +24,22 @@ public class HurtTints {
     }
 
     public static int resolveTint(LivingEntityRenderState state) {
-        int base =  get(state);
+        int base = get(state);
         if (base == 0) return 0;
 
         int custom = Lysten.hitColor.get();
         if (custom == 0) return base;
 
-        float strength = Math.max(ARGB.alphaFloat(Lysten.vanillaHitColor), ARGB.alphaFloat(custom));
+        return custom;
+    }
 
-        return ARGB.color(255, Math.min(255, Math.round(ARGB.red(custom) * strength)), Math.min(255, Math.round(ARGB.green(custom) * strength)), Math.min(255, Math.round(ARGB.blue(custom) * strength)));
+    public static int applyOver(int base, int tint) {
+        if (tint == 0) return base;
+
+        float strength = ARGB.alphaFloat(tint);
+        if (strength <= 0.0f) return base;
+
+        int blended = ARGB.srgbLerp(strength, base, ARGB.opaque(tint));
+        return ARGB.color(ARGB.alpha(base), ARGB.red(blended), ARGB.green(blended), ARGB.blue(blended));
     }
 }
