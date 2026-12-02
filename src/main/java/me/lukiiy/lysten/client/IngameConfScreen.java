@@ -323,20 +323,29 @@ public class IngameConfScreen extends Screen {
                 EditBox box = (EditBox) widget;
 
                 box.setMaxLength(max + 1);
-                box.setValue(String.format(transparency ? "%08X" : "%06X", transparency ? current : ARGB.transparent(current)));
+                box.setValue(this.current == 0 ? "" : String.format(transparency ? "%08X" : "%06X", transparency ? current : ARGB.transparent(current)));
+                box.setHint(Component.literal(transparency ? "AARRGGBB" : "RRGGBB"));
 
                 filteredResponder(box, filter -> {
                     String digits = filter.replaceAll("[^0-9A-Fa-f]", "").toUpperCase();
                     if (digits.length() > max) digits = digits.substring(0, max);
+
                     return filter.startsWith("#") ? "#" + digits : digits;
                 }, s -> {
                     String hex = s.replace("#", "").trim();
+
+                    if (hex.isEmpty()) {
+                        current = 0;
+
+                        setValue(key, 0);
+                        return;
+                    }
+
                     if (hex.length() < 6 || (transparency && hex.length() == 7)) return;
                     if (hex.length() == 6) hex = "FF" + hex;
 
                     try {
                         current = (int) Long.parseLong(hex, 16);
-
                         setValue(key, current);
                     } catch (NumberFormatException ignored) {}
                 });
