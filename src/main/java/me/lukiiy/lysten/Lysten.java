@@ -53,7 +53,7 @@ public class Lysten implements ModInitializer {
     public static Config.Key<Boolean> forceOffhand = Lysten.CONFIG.key("forceOffhand", false);
     public static Config.Key<Boolean> forceLocalShadow = Lysten.CONFIG.key("forceLocalShadow", false);
 
-    public static int vanillaHitColor = -1291911168;
+    public static int vanillaHitColor = -1291911168; // From OverlayTexture
 
     @Override
     public void onInitialize() {}
