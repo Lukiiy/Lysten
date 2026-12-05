@@ -3,7 +3,7 @@ package me.lukiiy.lysten.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import me.lukiiy.lysten.client.HurtTints;
+import me.lukiiy.lysten.client.HurtState;
 import me.lukiiy.lysten.Lysten;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -12,36 +12,25 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin<S extends LivingEntityRenderState> {
-    @Unique private static final Map<LivingEntityRenderState, Float> lysten$HURT = new HashMap<>();
-
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
-    private void lysten$renderHurtOverlay(LivingEntity entity, S state, float partialTicks, CallbackInfo ci) {
-        boolean isHurt = entity.hurtTime > 0 || entity.deathTime > 0;
-        int custom = Lysten.hitColor.get();
+    private void lysten$extract(LivingEntity entity, S state, float partialTicks, CallbackInfo ci) {
+        if (Lysten.overlay != null) Lysten.overlay.lysten$sync();
 
-        if (custom != 0) state.hasRedOverlay = isHurt && ARGB.alpha(custom) > 0;
-        if (isHurt) HurtTints.set(state, custom != 0 ? custom : Lysten.vanillaHitColor); else HurtTints.remove(state);
-        if (Lysten.survivalTestHurt.get() && entity.hurtTime > 0) lysten$HURT.put(state, entity.hurtTime - partialTicks); else lysten$HURT.remove(state);
+        float hurt = Lysten.survivalTestHurt.get() && entity.hurtTime > 0 ? Math.max(0, entity.hurtTime - partialTicks) : 0;
+
+        ((HurtState) state).lysten$setHurtTime(hurt);
     }
 
     @Inject(method = "getShadowRadius(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)F", at = @At("HEAD"), cancellable = true)
@@ -51,29 +40,7 @@ public abstract class LivingEntityRendererMixin<S extends LivingEntityRenderStat
 
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
     private void lysten$cancelRender(S state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo ci) {
-        if (Lysten.deathAnimStyle.get() == Lysten.DeathAnimationStyle.INVISIBLE && state.deathTime > 0) {
-            HurtTints.remove(state);
-            lysten$HURT.remove(state);
-
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("TAIL"))
-    private void lysten$clearHurtEntity(S state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo ci) {
-        HurtTints.remove(state);
-        lysten$HURT.remove(state);
-    }
-
-    @ModifyArgs(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"))
-    private void lysten$tintHurtOverlay(Args args) {
-        if (!(args.get(1) instanceof LivingEntityRenderState state) || !state.hasRedOverlay) return;
-
-        int color = Lysten.hitColor.get();
-        if (color == 0) return;
-
-        args.set(5, OverlayTexture.NO_OVERLAY);
-        args.set(6, HurtTints.applyOver(args.get(6), color));
+        if (Lysten.deathAnimStyle.get() == Lysten.DeathAnimationStyle.INVISIBLE && state.deathTime > 0) ci.cancel();
     }
 
     @ModifyExpressionValue(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getCameraEntity()Lnet/minecraft/world/entity/Entity;"))
@@ -100,8 +67,8 @@ public abstract class LivingEntityRendererMixin<S extends LivingEntityRenderStat
 
     @Inject(method = "setupRotations", at = @At("TAIL"))
     private void lysten$survivaltestHurtAnim(S state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) { // TODO
-        Float hurt = lysten$HURT.get(state);
-        if (hurt == null || hurt <= 0) return;
+        float hurt = ((HurtState) state).lysten$getHurtTime();
+        if (hurt <= 0) return;
 
         float progress = 1 - (hurt / 10f);
         float snapEnd = .15f;
