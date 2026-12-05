@@ -5,7 +5,7 @@ import net.minecraft.util.ARGB;
 
 public class HurtTints {
     public static final int VANILLA_HIT_TINT = -1291911168; // From OverlayTexture
-    public static final int VANILLA_TINT_ALPHA = 255 - ARGB.alpha(VANILLA_HIT_TINT); // 77
+    public static final int VANILLA_TINT_ALPHA = 77;
 
     public static int applyOver(int base, int tint, float bold) {
         if (tint == 0) return base;
