@@ -21,6 +21,8 @@
     "ItemHandRendererMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",
+    "LivingEntityRenderStateMixin",
+    "OverlayTexMixin",
     "ParticleAccessor",
     "PauseMixin",
     "ReloadableResMixin",
