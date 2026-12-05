@@ -145,7 +145,7 @@ public class IngameConfScreen extends Screen {
             addBoolean(Lysten.itemDropShadow);
             addBoolean(Lysten.blockOutlineFull);
             addColor(Lysten.blockOutlineColor, true);
-            addColor(Lysten.hitColor, true);
+            addTintColor(Lysten.hitColor);
             addEnum(Lysten.deathAnimStyle, Lysten.DeathAnimationStyle.class);
             addEnum(Lysten.particleRenderStyle, Lysten.ParticleRenderStyle.class);
             addBoolean(Lysten.armorHitTint);
@@ -222,8 +222,12 @@ public class IngameConfScreen extends Screen {
             addEntry(new Entry(key, box));
         }
 
+        private void addTintColor(Config.Key<Integer> key) {
+            addEntry(new ColorEntry(key, true, true));
+        }
+
         private void addColor(Config.Key<Integer> key, boolean transparency) {
-            addEntry(new ColorEntry(key, transparency));
+            addEntry(new ColorEntry(key, transparency, false));
         }
 
         private <T extends Enum<T>> void addEnum(Config.Key<T> key, Class<T> enumClass) {
