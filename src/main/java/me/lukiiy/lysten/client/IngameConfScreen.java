@@ -322,16 +322,18 @@ public class IngameConfScreen extends Screen {
         }
 
         class ColorEntry extends Entry {
+            private final boolean optAlpha;
             private int current;
 
-            public ColorEntry(Config.Key<Integer> key, boolean transparency) {
+            public ColorEntry(Config.Key<Integer> key, boolean transparency, boolean optAlpha) {
                 super(key, createEditBox(key, transparency ? 80 : 64));
+                this.optAlpha = optAlpha;
                 this.current = transparency ? key.get() : ARGB.opaque(key.get());
                 int max = transparency ? 8 : 6;
                 EditBox box = (EditBox) widget;
 
                 box.setMaxLength(max + 1);
-                box.setValue(this.current == 0 ? "" : String.format(transparency ? "%08X" : "%06X", transparency ? current : ARGB.transparent(current)));
+                box.setValue(current == 0 ? "" : display(current, transparency));
                 box.setHint(Component.literal(transparency ? "AARRGGBB" : "RRGGBB"));
 
                 filteredResponder(box, filter -> {
@@ -350,15 +352,41 @@ public class IngameConfScreen extends Screen {
                     }
 
                     if (hex.length() < 6 || (transparency && hex.length() == 7)) return;
-                    if (hex.length() == 6) hex = "FF" + hex;
 
                     try {
-                        current = (int) Long.parseLong(hex, 16);
-                        setValue(key, current);
+                        int value = alphaCheck(optAlpha, hex);
+                        current = value;
+
+                        setValue(key, value);
                     } catch (NumberFormatException ignored) {}
                 });
 
                 box.setTooltip(Tooltip.create(Component.translatable("lysten.config.colorbox")));
+            }
+
+            private static int alphaCheck(boolean optAlpha, String hex) {
+                int value;
+
+                if (optAlpha) {
+                    value = (int) Long.parseLong(hex, 16);
+
+                    if (hex.length() == 6) {
+                        value &= 0xFFFFFF;
+
+                        if (value == 0) value = 0x010101;
+                    } else if (ARGB.alpha(value) == 0) value = (value & 0xFFFFFF) | (1 << 24); // 00 = off
+                } else value = (int) Long.parseLong(hex.length() == 6 ? "FF" + hex : hex, 16);
+
+                return value;
+            }
+
+            private String display(int color, boolean transparency) {
+                if (!transparency) return String.format("%06X", ARGB.transparent(color));
+                if (!optAlpha) return String.format("%08X", color);
+                if (ARGB.alpha(color) == 0) return String.format("%06X", color & 0xFFFFFF); // full
+                if (ARGB.alpha(color) == 1) return String.format("%08X", color & 0xFFFFFF); // shows 0RGB
+
+                return String.format("%08X", color);
             }
 
             @Override
@@ -366,13 +394,16 @@ public class IngameConfScreen extends Screen {
                 super.extractContent(graphics, mouseX, mouseY, hovered, a);
 
                 String val = ((EditBox) widget).getValue().replace("#", "").trim();
-                if (val.isEmpty() || ARGB.alpha(current) == 0) return;
+                if (val.isEmpty()) return;
+
+                int preview = optAlpha ? ARGB.opaque(current) : current;
+                if (ARGB.alpha(preview) == 0) return;
 
                 int size = 10;
                 int px = widget.getX() + widget.getWidth() - size / 2;
                 int py = widget.getY() - size / 2;
 
-                graphics.fill(px, py, px + size, py + size, current);
+                graphics.fill(px, py, px + size, py + size, preview);
                 graphics.outline(px, py, size, size, ARGB.opaque(0));
             }
         }
