@@ -2,6 +2,7 @@ package me.lukiiy.lysten;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import me.lukiiy.lysten.client.HurtColorSync;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -12,6 +13,7 @@ public class Lysten implements ModInitializer {
     public static final String MOD_ID = "lysten";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Config CONFIG = new Config(MOD_ID, "Lysten!");
+    public static HurtColorSync overlay;
 
     public static Config.Key<Boolean> screenBobbing = Lysten.CONFIG.key("screenBobbing", true);
     public static Config.Key<Boolean> invBlur = Lysten.CONFIG.key("invBlur", true);
@@ -52,8 +54,6 @@ public class Lysten implements ModInitializer {
     public static Config.Key<Boolean> capeHitTint = Lysten.CONFIG.key("capeHitTint", false);
     public static Config.Key<Boolean> forceOffhand = Lysten.CONFIG.key("forceOffhand", false);
     public static Config.Key<Boolean> forceLocalShadow = Lysten.CONFIG.key("forceLocalShadow", false);
-
-    public static int vanillaHitColor = -1291911168; // From OverlayTexture
 
     @Override
     public void onInitialize() {}
