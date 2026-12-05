@@ -6,7 +6,6 @@ import me.lukiiy.lysten.client.IngameConfScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -14,18 +13,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.function.Supplier;
-
 @Mixin(PauseScreen.class)
 public abstract class PauseMixin {
-    @Shadow
-    protected abstract Button openScreenButton(Component message, Supplier<Screen> newScreen);
-
     @Inject(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/LinearLayout;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;", shift = At.Shift.AFTER, ordinal = 3))
     private void lysten$configBtn(CallbackInfo ci, @Local(name = "iconButtonRow") LinearLayout iconButtonRow) {
         iconButtonRow.addChild(SpriteIconButton.builder(Component.translatable("lysten.config.mini"), _ -> Minecraft.getInstance().setScreenAndShow(new IngameConfScreen((PauseScreen) (Object) this)), true).width(20).sprite(Identifier.fromNamespaceAndPath(Lysten.MOD_ID, "button"), 15, 15).withTootip().build());
