@@ -54,6 +54,7 @@ public class Common {
     public static Config.Key<Boolean> capeHitTint = CONFIG.key("capeHitTint", false);
     public static Config.Key<Boolean> forceOffhand = CONFIG.key("forceOffhand", false);
     public static Config.Key<Boolean> forceLocalShadow = CONFIG.key("forceLocalShadow", false);
+    public static Config.Key<Boolean> pauseBtn = CONFIG.key("pauseBtn", false);
 
     public static Component parseText(String input) {
         try {

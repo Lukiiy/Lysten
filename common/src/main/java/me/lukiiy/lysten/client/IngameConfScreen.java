@@ -164,6 +164,7 @@ public class IngameConfScreen extends Screen {
             addBoolean(Common.lighterBlockParticles);
             addBoolean(Common.survivalTestHurt);
             addBoolean(Common.forceOffhand);
+            addBoolean(Common.pauseBtn);
 
             addEntry(new CategoryEntry("uichanges"));
             addBoolean(Common.invBlur);

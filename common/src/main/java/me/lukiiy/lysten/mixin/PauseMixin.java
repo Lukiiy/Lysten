@@ -3,6 +3,7 @@ package me.lukiiy.lysten.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.lukiiy.lysten.Common;
 import me.lukiiy.lysten.client.IngameConfScreen;
+import me.lukiiy.lysten.platform.Services;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,7 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PauseMixin {
     @Inject(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/GridLayout$RowHelper;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;I)Lnet/minecraft/client/gui/layouts/LayoutElement;"))
     private void lysten$configBtn(CallbackInfo ci, @Local(name = "iconButtonRow") LinearLayout iconButtonRow) {
-        iconButtonRow.addChild(SpriteIconButton.builder(Component.translatable("lysten.config.mini"), _ -> Minecraft.getInstance().setScreenAndShow(new IngameConfScreen((PauseScreen) (Object) this)), true).width(20).sprite(Identifier.fromNamespaceAndPath(Common.MOD_ID, "button"), 15, 15).withTootip().build());
+        if (!Common.pauseBtn.get() && Services.PLATFORM.isModLoaded("modmenu")) return;
+
+        iconButtonRow.addChild(SpriteIconButton.builder(Component.literal(Common.MOD_NAME), _ -> Minecraft.getInstance().setScreenAndShow(new IngameConfScreen((PauseScreen) (Object) this)), true).width(20).sprite(Identifier.fromNamespaceAndPath(Common.MOD_ID, "button"), 15, 15).withTootip().build());
     }
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
