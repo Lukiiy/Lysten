@@ -1,0 +1,37 @@
+{
+    "schemaVersion": 1,
+    "id": "${modId}",
+    "version": "${version}",
+    "name": "${modName}",
+    "description": "${description}",
+    "authors": [
+        "${modAuthor}"
+    ],
+    "contact": {
+        "sources": "https://github.com/Lukiiy/lysten",
+        "issues": "https://github.com/Lukiiy/lysten/issues"
+    },
+    "license": "${license}",
+    "icon": "icon.png",
+    "environment": "client",
+    "entrypoints": {
+        "main": [
+            "me.lukiiy.lysten.Lysten"
+        ],
+        "modmenu": [
+            "me.lukiiy.lysten.client.ModMenuHook"
+        ]
+    },
+    "mixins": [
+        "${modId}.mixins.json",
+        "${modId}.fabric.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=${fabricLoaderVer}",
+        "minecraft": ">=${minecraftVer}"
+    },
+    "suggests": {
+        "modmenu": ">=${modmenuVer}"
+    }
+}
+  
