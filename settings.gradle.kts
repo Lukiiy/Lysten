@@ -1,12 +1,26 @@
 pluginManagement {
     repositories {
-        maven("https://maven.fabricmc.net/")
+        gradlePluginPortal()
         mavenCentral()
-    }
 
-    plugins {
-        id("net.fabricmc.fabric-loom") version "1.16-SNAPSHOT"
+        exclusiveContent {
+            forRepository {
+                maven("https://maven.fabricmc.net")
+            }
+            filter {
+                includeGroupAndSubgroups("net.fabricmc")
+            }
+        }
     }
 }
 
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
 rootProject.name = "Lysten"
+
+includeBuild("build-logic")
+include("common")
+include("fabric")
+include("neoforge")
