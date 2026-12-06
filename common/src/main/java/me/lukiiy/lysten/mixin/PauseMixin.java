@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PauseScreen.class)
 public abstract class PauseMixin {
-    @Inject(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/LinearLayout;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;", shift = At.Shift.AFTER, ordinal = 3))
+    @Inject(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/GridLayout$RowHelper;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;I)Lnet/minecraft/client/gui/layouts/LayoutElement;"))
     private void lysten$configBtn(CallbackInfo ci, @Local(name = "iconButtonRow") LinearLayout iconButtonRow) {
         iconButtonRow.addChild(SpriteIconButton.builder(Component.translatable("lysten.config.mini"), _ -> Minecraft.getInstance().setScreenAndShow(new IngameConfScreen((PauseScreen) (Object) this)), true).width(20).sprite(Identifier.fromNamespaceAndPath(Common.MOD_ID, "button"), 15, 15).withTootip().build());
     }
