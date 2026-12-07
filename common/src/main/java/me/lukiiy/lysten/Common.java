@@ -16,15 +16,15 @@ public class Common {
     public static HurtColorSync overlay;
 
     public static Config.Key<Boolean> screenBobbing = CONFIG.key("screenBobbing", true);
-    public static Config.Key<Boolean> invBlur = CONFIG.key("invBlur", true);
+    public static Config.Key<Boolean> invBlur = CONFIG.key("invBlur", false);
     public static Config.Key<Boolean> dropBobbing = CONFIG.key("dropBobbing", true);
     public static Config.Key<ItemRenderStyle> itemStyle = CONFIG.key("itemStyle", ItemRenderStyle.VANILLA);
-    public static Config.Key<Boolean> itemDropShadow = CONFIG.key("itemDropShadow", true);
-    public static Config.Key<Integer> maxChatHistory = CONFIG.key("maxChatHistory", 512).setUnreloadable();
+    public static Config.Key<Boolean> dropShadow = CONFIG.key("itemDropShadow", true);
+    public static Config.Key<Integer> maxChatHistory = CONFIG.key("maxChatHistory", 512).setUnreloadable(); // diff
     public static Config.Key<Integer> subtitlesBgColor = CONFIG.key("subtitlesBgColor", 0);
-    public static Config.Key<Boolean> subtitleArrows = CONFIG.key("subtitleArrows", true);
+    public static Config.Key<Boolean> captionArrows = CONFIG.key("subtitleArrows", true);
     public static Config.Key<Integer> hitColor = CONFIG.key("hitColor", 0);
-    public static Config.Key<String> containerExtra = CONFIG.key("containerExtra", "<3");
+    public static Config.Key<String> containerStr = CONFIG.key("containerExtra", "<3");
     public static Config.Key<Boolean> renderOwnNametag = CONFIG.key("renderOwnNametag", false);
     public static Config.Key<Boolean> renderStuckArtifacts = CONFIG.key("renderStuckArtifacts", true);
     public static Config.Key<Boolean> tutorialToasts = CONFIG.key("tutorialToasts", true);
@@ -41,14 +41,14 @@ public class Common {
     public static Config.Key<DeathAnimationStyle> deathAnimStyle = CONFIG.key("deathAnimStyle", DeathAnimationStyle.VANILLA);
     public static Config.Key<ParticleRenderStyle> particleRenderStyle = CONFIG.key("particleStyle", ParticleRenderStyle.VANILLA);
     public static Config.Key<Boolean> cleanerHitboxes = CONFIG.key("cleanerHitboxes", false);
-    public static Config.Key<Boolean> lighterBlockParticles = CONFIG.key("lighterBlockParticles", true);
+    public static Config.Key<Boolean> lighterLeavesParticles = CONFIG.key("lighterBlockParticles", false);
     public static Config.Key<Boolean> filteredFireLayer = CONFIG.key("filteredFireLayer", true);
     public static Config.Key<Boolean> hideCloseBobbers = CONFIG.key("hideCloseBobbers", true);
     public static Config.Key<Boolean> survivalTestHurt = CONFIG.key("survivalTestHurt", false);
     public static Config.Key<Boolean> cleanerDebugMenu = CONFIG.key("cleanerDebugMenu", false);
     public static Config.Key<Boolean> playerlessSubtitles = CONFIG.key("playerlessSubtitles", false);
     public static Config.Key<Boolean> envlessSubtitles = CONFIG.key("envlessSubtitles", false);
-    public static Config.Key<Boolean> containerExtraPause = CONFIG.key("containerExtraPause", true);
+    public static Config.Key<Boolean> containerStrPause = CONFIG.key("containerExtraPause", true);
     public static Config.Key<Boolean> renderNamesInF1 = CONFIG.key("unhideGuiRenderNames", false);
     public static Config.Key<Boolean> renderHandInF1 = CONFIG.key("unhideGuiHands", false);
     public static Config.Key<Boolean> capeHitTint = CONFIG.key("capeHitTint", false);

@@ -27,7 +27,7 @@ public class ClosedCaptionsMixin {
 
     @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"), index = 1)
     private String lysten$noArrows(String text) {
-        if (!Common.subtitleArrows.get() && (text.equals(">") || text.equals("<"))) return "";
+        if (!Common.captionArrows.get() && (text.equals(">") || text.equals("<"))) return "";
 
         return text;
     }

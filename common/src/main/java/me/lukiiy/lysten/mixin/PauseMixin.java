@@ -26,10 +26,10 @@ public abstract class PauseMixin {
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void lysten$bg(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        if (!Common.containerExtraPause.get()) return;
+        if (!Common.containerStrPause.get()) return;
 
         Font font = ((Screen) (Object) this).getFont();
-        Component good = Common.parseText(Common.containerExtra.get());
+        Component good = Common.parseText(Common.containerStr.get());
 
         graphics.text(font, good, graphics.guiWidth() - font.width(good) - 10, graphics.guiHeight() - font.lineHeight - 10, 0xFFFFFFFF, true);
     }

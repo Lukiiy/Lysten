@@ -139,7 +139,7 @@ public class IngameConfScreen extends Screen {
             addBoolean(Common.screenBobbing);
             addEnum(Common.itemStyle, Common.ItemRenderStyle.class);
             addBoolean(Common.dropBobbing);
-            addBoolean(Common.itemDropShadow);
+            addBoolean(Common.dropShadow);
             addBoolean(Common.blockOutlineFull);
             addColor(Common.blockOutlineColor, true);
             addTintColor(Common.hitColor);
@@ -156,12 +156,12 @@ public class IngameConfScreen extends Screen {
 
             addEntry(new CategoryEntry("misc"));
             addBoolean(Common.renderOwnNametag);
-            addString(Common.containerExtra, true);
-            addBoolean(Common.containerExtraPause);
+            addString(Common.containerStr, true);
+            addBoolean(Common.containerStrPause);
             addBoolean(Common.renderStuckArtifacts);
             addBoolean(Common.tutorialToasts);
             addBoolean(Common.arrowCount);
-            addBoolean(Common.lighterBlockParticles);
+            addBoolean(Common.lighterLeavesParticles);
             addBoolean(Common.survivalTestHurt);
             addBoolean(Common.forceOffhand);
 
@@ -171,7 +171,7 @@ public class IngameConfScreen extends Screen {
             addBoolean(Common.chatShadow);
             addInt(Common.maxChatHistory, 256, 10000);
             addColor(Common.subtitlesBgColor, true);
-            addBoolean(Common.subtitleArrows);
+            addBoolean(Common.captionArrows);
             addFloat(Common.titleScale, 0.1f, 4f);
             addFloat(Common.subtitleScale, 0.1f, 4f);
             addBoolean(Common.playerlessSubtitles);
